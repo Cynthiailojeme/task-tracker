@@ -1,0 +1,28 @@
+.task-input {
+  width: 300px;
+}
+
+.filter-active {
+  font-weight: bold;
+}
+
+.task-table {
+  width: 900px;
+  border-collapse: collapse;
+}
+
+.task-done {
+  text-decoration: line-through;
+}
+
+.priority-high {
+  color: red;
+}
+
+.priority-medium {
+  color: orange;
+}
+
+.priority-low {
+  color: green;
+}
