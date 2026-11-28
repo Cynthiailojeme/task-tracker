@@ -113,21 +113,6 @@ button {
   background: var(--tan-faint);
 }
 
-.btn-small {
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--yellow);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.btn-small.btn-ghost {
-  padding: 5px 12px;
-  border: 1.5px solid var(--line);
-  background: transparent;
-}
-
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -394,20 +379,6 @@ button {
   color: var(--olive);
 }
 
-.edit-row {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.edit-input {
-  padding: 6px 10px;
-  border: 1.5px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
-}
-
 /* Priority badges */
 .badge {
   display: inline-block;
@@ -448,9 +419,30 @@ button {
   color: var(--olive);
 }
 
-.due-overdue span:first-child {
+.due .overdue-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  background: var(--yellow);
   color: var(--red);
+  font-size: 12px;
   font-weight: 700;
+}
+
+.overdue-tag svg {
+  width: 13px;
+  height: 13px;
+}
+
+.row-overdue td {
+  background: rgba(243, 210, 14, 0.14);
+}
+
+.row-overdue td:first-child {
+  box-shadow: inset 4px 0 0 var(--red);
 }
 
 /* Quick stats */

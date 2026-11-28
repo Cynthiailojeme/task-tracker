@@ -164,8 +164,7 @@ export default function App() {
   const [showModal, setShowModal] = useState(false);
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [editingId, setEditingId] = useState(null);
-  const [editTitle, setEditTitle] = useState("");
+  const [editingTask, setEditingTask] = useState(null);
 
   useEffect(() => {
     fetch("/api/tasks")
@@ -184,6 +183,7 @@ export default function App() {
 
   function closeModal() {
     setShowModal(false);
+    setEditingTask(null);
     setTitle("");
     setPriority("medium");
     setDueDate("");
@@ -206,7 +206,17 @@ export default function App() {
     }).then((res) => res.json());
   }
 
-  function addTask(e) {
+  function openEdit(t) {
+    setEditingTask(t);
+    setTitle(t.title);
+    setPriority(t.priority);
+    setDueDate(t.due_date ? t.due_date.slice(0, 10) : "");
+    setDueTime(t.due_time ? t.due_time.slice(0, 5) : "");
+    setFormError("");
+    setShowModal(true);
+  }
+
+  function submitTask(e) {
     e.preventDefault();
     if (!title.trim()) {
       setFormError("Enter a task title.");
@@ -214,6 +224,18 @@ export default function App() {
     }
     if (!dueDate) {
       setFormError("Pick a due date.");
+      return;
+    }
+    if (editingTask) {
+      putTask(editingTask, {
+        title: title.trim(),
+        priority: priority,
+        due_date: dueDate,
+        due_time: dueTime || null,
+      }).then((updated) => {
+        setTasks((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+        closeModal();
+      });
       return;
     }
     fetch("/api/tasks", {
@@ -249,13 +271,6 @@ export default function App() {
         );
       }
     );
-  }
-
-  function saveEdit(t) {
-    putTask(t, { title: editTitle }).then((updated) => {
-      setTasks((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
-      setEditingId(null);
-    });
   }
 
   function deleteTask(id) {
@@ -411,7 +426,7 @@ export default function App() {
                   </tr>
                 )}
                 {shown.map((t) => (
-                  <tr key={t.id}>
+                  <tr key={t.id} className={isOverdue(t) ? "row-overdue" : undefined}>
                     <td className="col-check">
                       <input
                         type="checkbox"
@@ -421,46 +436,30 @@ export default function App() {
                       />
                     </td>
                     <td className={t.done ? "task-title task-done" : "task-title"}>
-                      {editingId === t.id ? (
-                        <span className="edit-row">
-                          <input
-                            className="edit-input"
-                            value={editTitle}
-                            onChange={(e) => setEditTitle(e.target.value)}
-                          />
-                          <button className="btn-small" onClick={() => saveEdit(t)}>
-                            Save
-                          </button>
-                          <button
-                            className="btn-small btn-ghost"
-                            onClick={() => setEditingId(null)}
-                          >
-                            Cancel
-                          </button>
-                        </span>
-                      ) : (
-                        t.title
-                      )}
+                      {t.title}
                     </td>
                     <td>
                       <span className={"badge badge-" + t.priority}>
                         {t.priority}
                       </span>
                     </td>
-                    <td className={"due" + (isOverdue(t) ? " due-overdue" : "")}>
+                    <td className="due">
                       <span>{formatDate(t.due_date)}</span>
                       {t.due_time && (
                         <span className="due-time">{formatTime(t.due_time)}</span>
+                      )}
+                      {isOverdue(t) && (
+                        <span className="overdue-tag">
+                          <Icon name="alert" />
+                          Overdue
+                        </span>
                       )}
                     </td>
                     <td className="col-actions">
                       <button
                         className="icon-btn"
                         aria-label={"Edit " + t.title}
-                        onClick={() => {
-                          setEditingId(t.id);
-                          setEditTitle(t.title);
-                        }}
+                        onClick={() => openEdit(t)}
                       >
                         <Icon name="edit" />
                       </button>
@@ -523,13 +522,13 @@ export default function App() {
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="modal-header">
-              <h2 id="modal-title">Add task</h2>
+              <h2 id="modal-title">{editingTask ? "Edit task" : "Add task"}</h2>
               <button className="icon-btn" aria-label="Close" onClick={closeModal}>
                 <Icon name="close" />
               </button>
             </div>
 
-            <form onSubmit={addTask} noValidate>
+            <form onSubmit={submitTask} noValidate>
               <label className="field">
                 <span>Task</span>
                 <input
@@ -576,7 +575,7 @@ export default function App() {
                   Cancel
                 </button>
                 <button type="submit" className="btn-primary">
-                  Add task
+                  {editingTask ? "Save changes" : "Add task"}
                 </button>
               </div>
             </form>
