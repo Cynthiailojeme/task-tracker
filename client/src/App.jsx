@@ -296,10 +296,6 @@ export default function App() {
           <h1>Task Tracker</h1>
           <p className="subtitle">Stay on top of your work, every day.</p>
         </div>
-        <button className="btn-primary" onClick={() => setShowModal(true)}>
-          <Icon name="plus" />
-          Add task
-        </button>
       </header>
 
       <section className="stats">
@@ -345,16 +341,10 @@ export default function App() {
         <section className="panel tasks-panel">
           <div className="panel-header">
             <h2>Your Tasks</h2>
-            <label className="search">
-              <Icon name="search" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search tasks..."
-                aria-label="Search tasks"
-              />
-            </label>
+            <button className="btn-dark" onClick={() => setShowModal(true)}>
+              <Icon name="plus" />
+              Add task
+            </button>
           </div>
 
           <div className="filters">
@@ -376,7 +366,16 @@ export default function App() {
             >
               Done
             </button>
-            <span className="left-count">{total - completed} left</span>
+            <label className="search">
+              <Icon name="search" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search tasks..."
+                aria-label="Search tasks"
+              />
+            </label>
           </div>
 
           <div className="table-wrap">
