@@ -46,3 +46,8 @@ I used Claude. Main prompts, roughly:
 ## One thing AI got wrong
 
 The first version put the Add task button in the page header and the search bar in the Your Tasks header. That did not match the layout I wanted, so I sent a screenshot and asked for it to be rearranged. It now follows my layout.
+
+## What I would do next
+ 
+- Add a loading state and an error message when API requests fail.
+- Add a confirmation popup before deleting is done
