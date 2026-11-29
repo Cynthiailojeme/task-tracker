@@ -413,10 +413,18 @@ button {
   display: block;
 }
 
-.due-time {
+.due .due-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--olive);
+}
+
+.due-time svg {
+  width: 13px;
+  height: 13px;
 }
 
 .due .overdue-tag {

@@ -28,6 +28,26 @@ function formatTime(timeStr) {
   });
 }
 
+function todayStr() {
+  const d = new Date();
+  return (
+    d.getFullYear() +
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0")
+  );
+}
+
+function nowTimeStr() {
+  const d = new Date();
+  return (
+    String(d.getHours()).padStart(2, "0") +
+    ":" +
+    String(d.getMinutes()).padStart(2, "0")
+  );
+}
+
 function Icon({ name }) {
   const props = {
     width: 20,
@@ -224,6 +244,14 @@ export default function App() {
     }
     if (!dueDate) {
       setFormError("Pick a due date.");
+      return;
+    }
+    const unchanged =
+      editingTask &&
+      dueDate === (editingTask.due_date || "").slice(0, 10) &&
+      dueTime === (editingTask.due_time ? editingTask.due_time.slice(0, 5) : "");
+    if (!unchanged && new Date(dueDate + "T" + (dueTime || "23:59")) < new Date()) {
+      setFormError("Due date and time can't be in the past.");
       return;
     }
     if (editingTask) {
@@ -446,7 +474,10 @@ export default function App() {
                     <td className="due">
                       <span>{formatDate(t.due_date)}</span>
                       {t.due_time && (
-                        <span className="due-time">{formatTime(t.due_time)}</span>
+                        <span className="due-time">
+                          <Icon name="clock" />
+                          {formatTime(t.due_time)}
+                        </span>
                       )}
                       {isOverdue(t) && (
                         <span className="overdue-tag">
@@ -551,15 +582,17 @@ export default function App() {
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
+                    min={todayStr()}
                     aria-required="true"
                   />
                 </label>
                 <label className="field">
-                  <span>Due time</span>
+                  <span>Due time (optional)</span>
                   <input
                     type="time"
                     value={dueTime}
                     onChange={(e) => setDueTime(e.target.value)}
+                    min={dueDate === todayStr() ? nowTimeStr() : undefined}
                   />
                 </label>
               </div>
